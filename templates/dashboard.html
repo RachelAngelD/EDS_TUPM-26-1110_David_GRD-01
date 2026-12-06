@@ -1,0 +1,714 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Research Dashboard | Engineering Data Analytics{% endblock %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --pink: #f5cbd7;
+        --pink-dark: #bd7891;
+        --pink-light: #fff0f4;
+        --yellow: #f8e6a6;
+        --yellow-light: #fff8df;
+        --lavender: #e9def5;
+        --cream: #fffaf0;
+        --white: #ffffff;
+        --ink: #594653;
+        --muted: #927f89;
+        --border: #f0dfe5;
+    }
+
+    body {
+        background: #fff7f5;
+        color: var(--ink);
+    }
+
+    main {
+        max-width: 1320px;
+    }
+
+    .dashboard {
+        position: relative;
+    }
+
+    .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 38px;
+        margin-bottom: 28px;
+        border-radius: 25px;
+        background: linear-gradient(120deg, #ffe7ed, #fff3d4);
+        border: 1px solid #f3dce1;
+    }
+
+    .hero::after {
+        content: "⚡";
+        position: absolute;
+        right: 45px;
+        top: 28px;
+        font-size: 65px;
+        opacity: 0.22;
+        transform: rotate(12deg);
+    }
+
+    .hero-label {
+        display: inline-block;
+        padding: 7px 13px;
+        background: #fffaf0;
+        color: #a66e83;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .hero h1 {
+        font-family: Georgia, serif;
+        font-size: clamp(30px, 4vw, 43px);
+        color: #80566a;
+        margin: 17px 0 8px;
+    }
+
+    .hero p {
+        max-width: 650px;
+        color: #8c707d;
+        line-height: 1.8;
+    }
+
+    .hero-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .hero-details span {
+        background: rgba(255,255,255,.75);
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        color: #806477;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 34px 0 16px;
+        font-family: Georgia, serif;
+        font-size: 23px;
+        color: #80566a;
+    }
+
+    .section-heading span {
+        color: #d69bae;
+        font-size: 22px;
+    }
+
+    .overview-grid,
+    .stats-grid,
+    .charts-grid,
+    .animations-grid {
+        display: grid;
+        gap: 17px;
+    }
+
+    .overview-grid,
+    .charts-grid,
+    .animations-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .overview-card,
+    .stat-card,
+    .chart-card,
+    .comparison-card,
+    .animation-card {
+        min-width: 0;
+        padding: 21px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 19px;
+        box-shadow: 0 5px 18px rgba(150, 105, 124, .07);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .overview-card:hover,
+    .stat-card:hover,
+    .chart-card:hover,
+    .animation-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 22px rgba(150, 105, 124, .12);
+    }
+
+    .overview-card {
+        background: linear-gradient(145deg, #fff, #fff7f5);
+    }
+
+    .overview-card h3 {
+        color: #93647b;
+        margin-top: 0;
+    }
+
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:nth-child(4n+1) {
+        background: #fff0f4;
+    }
+
+    .stat-card:nth-child(4n+2) {
+        background: #fff8df;
+    }
+
+    .stat-card:nth-child(4n+3) {
+        background: #f5effb;
+    }
+
+    .stat-card:nth-child(4n) {
+        background: #f0f7ef;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: #927b88;
+        margin-bottom: 10px;
+    }
+
+    .stat-value {
+        color: #79566a;
+        font-size: 24px;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .stat-description {
+        margin-top: 7px;
+        color: #9b8791;
+        font-size: 12px;
+    }
+
+    .note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 7px 13px;
+        background: #f0f7e9;
+        color: #6d8b60;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    /* GRAPHS */
+
+    .chart-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: #fffdfb;
+    }
+
+    .chart-card h3 {
+        align-self: flex-start;
+        width: 100%;
+        color: #8b6176;
+        font-family: Georgia, serif;
+        font-size: 17px;
+        margin: 0 0 15px;
+    }
+
+    .chart-card img {
+        display: block;
+        width: 100%;
+        max-width: 650px;
+        max-height: 370px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 12px;
+        background: white;
+    }
+
+    .chart-card .note {
+        align-self: flex-start;
+        margin-top: 13px;
+    }
+
+    .charts-grid .chart-card:nth-child(3) {
+        grid-column: 1 / -1;
+        width: 75%;
+        justify-self: center;
+    }
+
+    /* COMPARISON TABLE */
+
+    .comparison-card {
+        overflow-x: auto;
+        background: #fffdfb;
+    }
+
+    .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    .comparison-table th,
+    .comparison-table td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #f1e5e8;
+        font-size: 13px;
+    }
+
+    .comparison-table th {
+        background: #fff0f4;
+        color: #885f75;
+    }
+
+    .comparison-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* ANIMATIONS */
+
+    .animation-card {
+        overflow: hidden;
+        background: linear-gradient(150deg, #fff, #fff8ed);
+    }
+
+    .animation-card h3 {
+        color: #8b6176;
+        font-family: Georgia, serif;
+        font-size: 17px;
+        margin-top: 0;
+    }
+
+    .animation-card iframe {
+        display: block;
+        width: 100%;
+        height: 390px;
+        border: 1px solid #f0e3e8;
+        border-radius: 12px;
+        background: white;
+    }
+
+    /* NOTES */
+
+    .notes-card {
+        background: #fff7e4;
+        border: 1px solid #f3e6bf;
+        border-radius: 19px;
+        padding: 22px;
+    }
+
+    .notes-card li {
+        margin-bottom: 10px;
+        color: #806d63;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .charts-grid .chart-card:nth-child(3) {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .hero {
+            padding: 25px;
+        }
+
+        .hero::after {
+            right: 15px;
+            font-size: 43px;
+        }
+
+        .overview-grid,
+        .charts-grid,
+        .animations-grid,
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .charts-grid .chart-card:nth-child(3) {
+            grid-column: auto;
+            width: 100%;
+        }
+
+        .animation-card iframe {
+            height: 330px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition: none !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard">
+
+{% if statistics %}
+
+<section class="hero">
+
+    <span class="hero-label">✦ RESEARCH SPACE · {{ selected_year }}</span>
+
+    <h1>Electricity, Explained.</h1>
+
+    <p>
+        Exploring residential electricity consumption through
+        data, statistics, and visual storytelling.
+    </p>
+
+    <div class="hero-details">
+        <span>⌂ London Smart Meter Data</span>
+        <span>⚡ {{ "{:,}".format(results_households|default(5528)) }} Households</span>
+        <span>✿ Full-year Analysis</span>
+    </div>
+
+</section>
+
+
+<h2 class="section-heading"><span>✿</span> Dataset Overview</h2>
+
+<div class="overview-grid">
+
+    <div class="overview-card">
+        <div class="stat-label">Households Analyzed</div>
+        <div class="stat-value">
+            {{ "{:,}".format(results_households|default(5528)) }}
+        </div>
+        <p class="note">
+            Households represented in the daily records.
+        </p>
+    </div>
+
+    <div class="overview-card">
+        <div class="stat-label">Half-Hourly Readings</div>
+        <div class="stat-value">
+            {{ "{:,.0f}".format(statistics.count) }}
+        </div>
+        <p class="note">
+            Valid electricity readings in the selected year.
+        </p>
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>⚡</span> Half-Hourly Statistics</h2>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Mean</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.mean) }}</div>
+        <div class="stat-description">kWh per half-hour</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Median</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.median) }}</div>
+        <div class="stat-description">kWh per half-hour</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Standard Deviation</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.standard_deviation) }}</div>
+        <div class="stat-description">Consumption spread</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Variance</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.variance) }}</div>
+        <div class="stat-description">Squared units</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Minimum</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.minimum) }}</div>
+        <div class="stat-description">kWh per half-hour</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Maximum</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.maximum) }}</div>
+        <div class="stat-description">kWh per half-hour</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Skewness</div>
+        <div class="stat-value">{{ "%.4f"|format(statistics.skewness) }}</div>
+        <div class="stat-description">Distribution shape</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">IQR Outliers</div>
+        <div class="stat-value">
+            {{ "{:,.0f}".format(statistics.outlier_count) }}
+        </div>
+        <div class="stat-description">Potential statistical outliers</div>
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>☁</span> Daily Consumption</h2>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">Mean Daily Consumption</div>
+        <div class="stat-value">{{ "%.3f"|format(daily_statistics.mean) }}</div>
+        <div class="stat-description">kWh per household per day</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Median Daily Consumption</div>
+        <div class="stat-value">{{ "%.3f"|format(daily_statistics.median) }}</div>
+        <div class="stat-description">kWh per household per day</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Daily Standard Deviation</div>
+        <div class="stat-value">
+            {{ "%.3f"|format(daily_statistics.standard_deviation) }}
+        </div>
+        <div class="stat-description">Daily consumption spread</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Daily IQR Outliers</div>
+        <div class="stat-value">
+            {{ "{:,.0f}".format(daily_statistics.outlier_count) }}
+        </div>
+        <div class="stat-description">Potential daily outliers</div>
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>✧</span> Peak Consumption & Correlation</h2>
+
+<div class="overview-grid">
+
+    <div class="overview-card">
+        <h3>Daily Peak Reading</h3>
+
+        <p><strong>Mean:</strong>
+            {{ "%.4f"|format(peak_statistics.mean) }} kWh per half-hour
+        </p>
+
+        <p><strong>Median:</strong>
+            {{ "%.4f"|format(peak_statistics.median) }} kWh per half-hour
+        </p>
+
+        <p><strong>Maximum:</strong>
+            {{ "%.4f"|format(peak_statistics.maximum) }} kWh per half-hour
+        </p>
+    </div>
+
+    <div class="overview-card">
+        <h3>Consumption Correlation</h3>
+
+        {% if correlation is not none %}
+            <div class="stat-value">{{ "%.4f"|format(correlation) }}</div>
+            <p class="note">
+                Pearson correlation between daily total consumption
+                and daily peak half-hour reading.
+            </p>
+        {% else %}
+            <p>Correlation could not be calculated.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>♡</span> Weekday vs. Weekend</h2>
+
+<div class="comparison-card">
+
+    <p class="note">
+        Comparing electricity consumption readings across day types.
+    </p>
+
+    <table class="comparison-table">
+        <thead>
+            <tr>
+                <th>Day Type</th>
+                <th>Readings</th>
+                <th>Mean</th>
+                <th>Median</th>
+                <th>Standard Deviation</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in comparison %}
+            <tr>
+                <td>{{ item.day_type }}</td>
+                <td>{{ "{:,.0f}".format(item.count) }}</td>
+                <td>{{ "%.4f"|format(item.mean) }}</td>
+                <td>{{ "%.4f"|format(item.median) }}</td>
+                <td>{{ "%.4f"|format(item.standard_deviation) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+
+<h2 class="section-heading"><span>✿</span> Static Data Visualizations</h2>
+
+<div class="charts-grid">
+
+    <div class="chart-card">
+        <h3>01 · Consumption Distribution</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='consumption_distribution.png') }}"
+            alt="Distribution of half-hour electricity consumption"
+        >
+
+        <p class="note">
+            Distribution of sampled half-hourly electricity readings.
+        </p>
+    </div>
+
+    <div class="chart-card">
+        <h3>02 · Weekday vs. Weekend</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='weekday_weekend_comparison.png') }}"
+            alt="Weekday and weekend consumption boxplot"
+        >
+
+        <p class="note">
+            Comparison of electricity consumption between weekdays
+            and weekends.
+        </p>
+    </div>
+
+    <div class="chart-card">
+        <h3>03 · Hourly Consumption Profile</h3>
+
+        <img
+            src="{{ url_for('research_graph', filename='hourly_consumption_profile.png') }}"
+            alt="Average electricity consumption by hour"
+        >
+
+        <p class="note">
+            Average electricity consumption across the hours of the day.
+        </p>
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>⚡</span> Interactive Animations</h2>
+
+<div class="animations-grid">
+
+    <div class="animation-card">
+        <h3>01 · Monthly Consumption Progression</h3>
+
+        <p class="note">
+            Monthly average electricity consumption throughout the year.
+        </p>
+
+        <iframe
+            src="{{ url_for('research_animation', filename='monthly_consumption_animation.html') }}"
+            title="Monthly electricity consumption animation"
+            loading="lazy"
+        ></iframe>
+    </div>
+
+    <div class="animation-card">
+        <h3>02 · Household Consumption Comparison</h3>
+
+        <p class="note">
+            Daily consumption comparison of five selected households.
+        </p>
+
+        <iframe
+            src="{{ url_for('research_animation', filename='household_consumption_animation.html') }}"
+            title="Household electricity consumption animation"
+            loading="lazy"
+        ></iframe>
+    </div>
+
+</div>
+
+
+<h2 class="section-heading"><span>☼</span> Research Notes</h2>
+
+<div class="notes-card">
+
+    <ul>
+        <li>
+            The analysis covers valid nonnegative readings
+            from January to December 2013.
+        </li>
+
+        <li>
+            The histogram and boxplot use a reproducible
+            representative sample of up to 200,000 readings.
+        </li>
+
+        <li>
+            Hourly and monthly summaries use the full selected dataset.
+        </li>
+
+        <li>
+            Daily consumption is calculated by summing
+            half-hourly readings for each household and date.
+        </li>
+
+        <li>
+            Correlation measures association and does not establish causation.
+        </li>
+    </ul>
+
+</div>
+
+{% else %}
+
+<div class="overview-card">
+    <h1>Research Dashboard</h1>
+    <p>
+        Research data could not be loaded.
+        Please check the application logs and dataset files.
+    </p>
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

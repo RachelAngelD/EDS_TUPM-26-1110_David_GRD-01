@@ -1,0 +1,275 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Engineering Data Analytics{% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #fff7f5;
+            color: #594653;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 250, 245, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #f0dfe5;
+            padding: 16px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 3px 15px rgba(150, 105, 124, 0.06);
+        }
+
+        .brand {
+            color: #94647a;
+            font-family: Georgia, serif;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 0.2px;
+        }
+
+        .brand::before {
+            content: "✿ ";
+            color: #d69bae;
+        }
+
+        /* NAVIGATION */
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        nav a {
+            color: #806477;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 13px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover {
+            background: #ffe9ef;
+            color: #a45f7c;
+        }
+
+        .logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #f4d5df;
+            color: #80566a;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .logout-button:hover {
+            background: #ebbdce;
+        }
+
+        /* MAIN CONTENT */
+
+        main {
+            width: 90%;
+            max-width: 1320px;
+            min-height: 75vh;
+            margin: 35px auto;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-container {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 12px 17px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: #f4effa;
+            color: #755c91;
+            border: 1px solid #e8dcf3;
+        }
+
+        .flash.success {
+            background: #eef6e9;
+            color: #55794d;
+            border-color: #dcebd2;
+        }
+
+        .flash.error {
+            background: #fff0f0;
+            color: #a24f58;
+            border-color: #f5dada;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            background: #fff0f3;
+            color: #997b89;
+            border-top: 1px solid #f0dfe5;
+            font-family: Georgia, serif;
+            font-size: 13px;
+            margin-top: 55px;
+        }
+
+        footer span {
+            color: #d69bae;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                gap: 5px;
+            }
+
+            main {
+                width: 93%;
+                margin: 25px auto;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <header>
+
+        <div class="brand">
+            Engineering Data Analytics
+        </div>
+
+        <nav>
+
+            {% if current_user.is_authenticated %}
+
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                <a href="{{ url_for('dataset') }}">Dataset</a>
+
+                <a href="{{ url_for('methodology') }}">Methodology</a>
+
+                <a href="{{ url_for('about') }}">About</a>
+
+                <form
+                    class="logout-form"
+                    action="{{ url_for('logout') }}"
+                    method="POST"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="logout-button">
+                        Log Out
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">Login</a>
+
+                <a href="{{ url_for('signup') }}">Sign Up</a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+    <main>
+
+        <div class="flash-container">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+        </div>
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer>
+        <span>✿</span>
+        Engineering Data Analytics
+        <span>✿</span>
+        <br>
+        Residential Electricity Consumption Research
+    </footer>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

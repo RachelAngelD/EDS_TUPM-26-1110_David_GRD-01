@@ -1,0 +1,28 @@
+﻿
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Git and temporary files
+.git/
+outputs/duckdb_temp/
+*.log
+
+# Large raw dataset
+data/halfhourly_dataset/
+
+# Database files
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+
+# Old project backups
+backup_before_dataset_upgrade/

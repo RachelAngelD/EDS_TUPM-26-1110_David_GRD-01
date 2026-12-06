@@ -1,0 +1,891 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dataset | Engineering Data Analytics{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dataset-page {
+        max-width: 1180px;
+        margin: auto;
+        padding: 38px 25px 60px;
+        color: #51475a;
+    }
+
+    .dataset-heading {
+        position: relative;
+        margin-bottom: 30px;
+        padding: 35px;
+        border-radius: 24px;
+        background: linear-gradient(125deg, #fff0f3, #fff8df 65%, #f4edff);
+        border: 1px solid #f5e2e9;
+        overflow: hidden;
+    }
+
+    .dataset-heading::after {
+        content: "✦";
+        position: absolute;
+        right: 45px;
+        top: 20px;
+        font-size: 65px;
+        color: #e8c8d5;
+        opacity: .55;
+        animation: twinkle 3s ease-in-out infinite;
+    }
+
+    .eyebrow {
+        display: inline-block;
+        color: #bd7896;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        margin-bottom: 12px;
+    }
+
+    .dataset-heading h1 {
+        color: #514052;
+        font-size: clamp(28px, 4vw, 38px);
+        margin: 0 0 12px;
+        letter-spacing: -.8px;
+    }
+
+    .dataset-heading p {
+        max-width: 680px;
+        color: #786b7b;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .heading-decoration {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.7);
+        color: #a46e89;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .dataset-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 22px 0 30px;
+    }
+
+    .dataset-stat {
+        position: relative;
+        background: #fff;
+        border: 1px solid #f0e6eb;
+        border-radius: 18px;
+        padding: 21px;
+        box-shadow: 0 5px 18px rgba(104, 75, 94, .045);
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .dataset-stat:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(104, 75, 94, .09);
+    }
+
+    .dataset-stat:nth-child(3n + 1) {
+        border-top: 4px solid #e9b8c9;
+    }
+
+    .dataset-stat:nth-child(3n + 2) {
+        border-top: 4px solid #efd58b;
+    }
+
+    .dataset-stat:nth-child(3n + 3) {
+        border-top: 4px solid #cfc1e9;
+    }
+
+    .stat-icon {
+        font-size: 19px;
+        margin-bottom: 12px;
+    }
+
+    .dataset-stat span {
+        display: block;
+        color: #958596;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .dataset-stat strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 27px;
+        color: #59475b;
+        letter-spacing: -.5px;
+        overflow-wrap: anywhere;
+    }
+
+    .dataset-section {
+        background: #fff;
+        border: 1px solid #f0e7eb;
+        border-radius: 20px;
+        padding: 27px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 18px rgba(104, 75, 94, .04);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 17px;
+    }
+
+    .section-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #fff0f3;
+        color: #bb7895;
+        font-size: 17px;
+    }
+
+    .dataset-section:nth-of-type(2) .section-icon {
+        background: #fff7df;
+        color: #b18b42;
+    }
+
+    .dataset-section h2 {
+        color: #59475b;
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .dataset-section h3 {
+        color: #59475b;
+        font-size: 15px;
+        margin: 22px 0 12px;
+    }
+
+    .dataset-section p {
+        color: #796d7d;
+        line-height: 1.85;
+        margin: 0 0 13px;
+        font-size: 14px;
+    }
+
+    .dataset-section p:last-child {
+        margin-bottom: 0;
+    }
+
+    .dataset-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 13px;
+        border: 1px solid #f0e7eb;
+        margin-top: 17px;
+    }
+
+    .dataset-table {
+        width: 100%;
+        min-width: 500px;
+        border-collapse: collapse;
+    }
+
+    .dataset-table th,
+    .dataset-table td {
+        text-align: left;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1e9ed;
+        font-size: 13px;
+    }
+
+    .dataset-table th {
+        background: #fff0f3;
+        color: #875d76;
+        font-weight: 800;
+        letter-spacing: .3px;
+    }
+
+    .dataset-table td {
+        color: #756a78;
+    }
+
+    .dataset-table td:first-child {
+        color: #59475b;
+        font-weight: 700;
+    }
+
+    .dataset-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dataset-table tbody tr {
+        transition: background .2s ease;
+    }
+
+    .dataset-table tbody tr:hover {
+        background: #fffbf5;
+    }
+
+    .dataset-note {
+        background: #f5f0ff;
+        border: 1px solid #e9e0f7;
+        border-left: 4px solid #bba8df;
+        padding: 18px 20px;
+        border-radius: 13px;
+        line-height: 1.8;
+        color: #74668d;
+        font-size: 13px;
+        margin-top: 18px;
+    }
+
+    .dataset-note strong {
+        color: #65547e;
+    }
+
+    .dataset-list {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+    }
+
+    .dataset-list li {
+        position: relative;
+        padding: 9px 10px 9px 30px;
+        color: #796d7d;
+        font-size: 14px;
+        line-height: 1.7;
+        border-bottom: 1px dashed #f0e6eb;
+    }
+
+    .dataset-list li:last-child {
+        border-bottom: none;
+    }
+
+    .dataset-list li::before {
+        content: "✦";
+        position: absolute;
+        left: 7px;
+        color: #d99bb5;
+    }
+
+    .research-significance {
+        background: linear-gradient(120deg, #fff1f4, #fff8e5);
+        border: 1px solid #f3e4e8;
+        border-radius: 18px;
+        padding: 23px 25px;
+        color: #786579;
+        line-height: 1.8;
+        font-size: 14px;
+    }
+
+    .research-significance strong {
+        color: #9e6c87;
+    }
+
+    .live-report {
+        background: #fffafc;
+        border: 1px solid #f0e3eb;
+        border-radius: 18px;
+        padding: 23px;
+        margin-top: 20px;
+    }
+
+    .live-report h3 {
+        color: #59475b;
+        margin: 0 0 14px;
+        font-size: 16px;
+    }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .report-item {
+        background: white;
+        border: 1px solid #f0e7eb;
+        border-radius: 12px;
+        padding: 14px;
+        color: #796d7d;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .report-item strong {
+        display: block;
+        color: #59475b;
+        font-size: 19px;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-item.pink {
+        background: #fff4f7;
+        border-color: #f0dce6;
+    }
+
+    .report-item.yellow {
+        background: #fffbee;
+        border-color: #f1e8c9;
+    }
+
+    .report-item.lavender {
+        background: #f8f5ff;
+        border-color: #e8e0f5;
+    }
+
+    .report-item.success {
+        background: #f0faf4;
+        border-color: #d8eddf;
+    }
+
+    .report-item.warning {
+        background: #fff9eb;
+        border-color: #f1e5c7;
+    }
+
+    .audit-status {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 9px 15px;
+        border-radius: 30px;
+        background: #eaf7ee;
+        color: #39734d;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .audit-status.warning {
+        background: #fff4dc;
+        color: #916d2e;
+    }
+
+    .preview-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 480px;
+    }
+
+    .preview-table th,
+    .preview-table td {
+        padding: 11px;
+        text-align: left;
+        border-bottom: 1px solid #f0e7eb;
+        font-size: 12px;
+    }
+
+    .preview-table th {
+        background: #fff0f3;
+        color: #875d76;
+    }
+
+    @media (max-width: 550px) {
+        .report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @keyframes twinkle {
+        0%, 100% { transform: rotate(0deg) scale(1); opacity: .45; }
+        50% { transform: rotate(15deg) scale(1.12); opacity: .8; }
+    }
+
+    @media (max-width: 700px) {
+        .dataset-page {
+            padding: 25px 15px 40px;
+        }
+
+        .dataset-heading {
+            padding: 25px 22px;
+        }
+
+        .dataset-heading::after {
+            right: 18px;
+            font-size: 42px;
+        }
+
+        .dataset-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
+
+        .dataset-stat {
+            padding: 16px;
+        }
+
+        .dataset-stat strong {
+            font-size: 22px;
+        }
+
+        .dataset-section {
+            padding: 20px 17px;
+        }
+    }
+
+    @media (max-width: 390px) {
+        .dataset-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="dataset-page">
+
+    <header class="dataset-heading">
+        <span class="eyebrow">✦ RESEARCH DATASET</span>
+        <h1>Dataset Overview</h1>
+
+        <p>
+            An overview of the London Smart Meter dataset used
+            to examine residential electricity consumption,
+            household energy patterns, and daily usage variations.
+        </p>
+
+        <span class="heading-decoration">⚡ Data behind the research</span>
+    </header>
+
+    {% if dataset_info %}
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">⌁</span>
+            <h2>Dataset Description</h2>
+        </div>
+
+        <p>
+            The research uses residential electricity consumption
+            records collected from smart meters. The dataset
+            contains household-level electricity readings
+            recorded at half-hour intervals.
+        </p>
+
+        <p>
+            The selected research period focuses on {{ selected_year }}.
+            These readings are used to examine electricity
+            consumption patterns, daily household usage,
+            and differences between weekdays and weekends.
+        </p>
+    </section>
+
+    <div class="dataset-grid">
+
+        <div class="dataset-stat">
+            <div class="stat-icon">📁</div>
+            <span>CSV Files</span>
+            <strong>{{ "{:,}".format(dataset_info.csv_files_processed | int) }}</strong>
+        </div>
+
+        <div class="dataset-stat">
+            <div class="stat-icon">💾</div>
+            <span>Raw Dataset Size</span>
+            <strong>7.33 GB</strong>
+        </div>
+
+        <div class="dataset-stat">
+            <div class="stat-icon">⌂</div>
+            <span>Households Analyzed</span>
+            <strong>{{ "{:,}".format(dataset_info.households | int) }}</strong>
+        </div>
+
+        <div class="dataset-stat">
+            <div class="stat-icon">⚡</div>
+            <span>Half-hourly Readings</span>
+            <strong>{{ "{:,.2f}".format(dataset_info.valid_readings / 1000000) }}M</strong>
+        </div>
+
+        <div class="dataset-stat">
+            <div class="stat-icon">▦</div>
+            <span>Daily Records</span>
+            <strong>{{ "{:,.2f}".format(dataset_info.daily_records / 1000000) }}M</strong>
+        </div>
+
+        <div class="dataset-stat">
+            <div class="stat-icon">🗓</div>
+            <span>Selected Year</span>
+            <strong>{{ selected_year }}</strong>
+        </div>
+
+    </div>
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">▤</span>
+            <h2>Dataset Characteristics</h2>
+        </div>
+
+        <div class="dataset-table-wrap">
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        <th>Characteristic</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dataset</td>
+                        <td>London Smart Meter electricity consumption</td>
+                    </tr>
+                    <tr>
+                        <td>Data Type</td>
+                        <td>Time-series household electricity readings</td>
+                    </tr>
+                    <tr>
+                        <td>Measurement Interval</td>
+                        <td>30 minutes</td>
+                    </tr>
+                    <tr>
+                        <td>Measurement Unit</td>
+                        <td>kWh per half-hour interval</td>
+                    </tr>
+                    <tr>
+                        <td>Selected Period</td>
+                        <td>January–December {{ selected_year }}</td>
+                    </tr>
+                    <tr>
+                        <td>File Format</td>
+                        <td>CSV (Comma-Separated Values)</td>
+                    </tr>
+                    <tr>
+                        <td>Analysis Level</td>
+                        <td>Household, interval, and daily consumption</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">⌘</span>
+            <h2>Data Organization</h2>
+        </div>
+
+        <p>
+            The dataset is organized into multiple CSV files
+            containing electricity consumption readings.
+            Each observation represents a household's
+            electricity consumption during a specific
+            time interval.
+        </p>
+
+        <div class="dataset-table-wrap">
+            <table class="dataset-table">
+                <thead>
+                    <tr>
+                        <th>Data Attribute</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Household Identifier</td>
+                        <td>Distinguishes individual households.</td>
+                    </tr>
+                    <tr>
+                        <td>Timestamp</td>
+                        <td>Identifies the date and time of a reading.</td>
+                    </tr>
+                    <tr>
+                        <td>Energy Consumption</td>
+                        <td>Records electricity usage in kWh.</td>
+                    </tr>
+                    <tr>
+                        <td>Day Type</td>
+                        <td>Derived classification of weekdays and weekends.</td>
+                    </tr>
+                    <tr>
+                        <td>Hour</td>
+                        <td>Derived time component used in hourly analysis.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dataset-note">
+            <strong>Note:</strong> Day Type and Hour are derived
+            during analysis. The original CSV fields are household
+            identifier, timestamp, and energy consumption.
+        </div>
+    </section>
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">⚙</span>
+            <h2>Data Selection and Filtering</h2>
+        </div>
+
+        <p>
+            The research focuses on records belonging to
+            the selected year {{ selected_year }}. The data pipeline
+            processes the available CSV files and prepares
+            the readings for statistical analysis.
+        </p>
+
+        <ul class="dataset-list">
+            {% for rule in dataset_info.filter_rules %}
+                <li>{{ rule }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">⚙</span>
+            <h2>Live Data Processing and Cleaning Audit</h2>
+        </div>
+
+        <p>
+            The following counts are calculated from the raw records
+            successfully read by DuckDB and the records retained
+            by the cleaning pipeline.
+        </p>
+
+        <div class="live-report">
+            <h3>✦ Raw Dataset Quality Indicators</h3>
+
+            <div class="report-grid">
+
+                <div class="report-item">
+                    Raw rows read
+                    <strong>{{ "{:,}".format(dataset_info.raw_rows_read | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Missing household identifiers
+                    <strong>{{ "{:,}".format(dataset_info.missing_household_ids | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Missing timestamps
+                    <strong>{{ "{:,}".format(dataset_info.missing_timestamps | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Invalid timestamps
+                    <strong>{{ "{:,}".format(dataset_info.invalid_timestamps | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Missing energy values
+                    <strong>{{ "{:,}".format(dataset_info.missing_energy_values | int) }}</strong>
+                </div>
+
+                <div class="report-item warning">
+                    Invalid energy values
+                    <strong>{{ "{:,}".format(dataset_info.invalid_energy_values | int) }}</strong>
+                </div>
+
+                <div class="report-item warning">
+                    Negative energy readings
+                    <strong>{{ "{:,}".format(dataset_info.negative_energy_values | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Records outside selected year
+                    <strong>{{ "{:,}".format(dataset_info.outside_selected_year | int) }}</strong>
+                </div>
+
+                <div class="report-item lavender">
+                    Successfully parsed energy values
+                    <strong>{{ "{:,}".format(dataset_info.successfully_parsed_energy_values | int) }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="live-report">
+            <h3>✦ Mutually Exclusive Exclusion Breakdown</h3>
+
+            <p>
+                Each excluded record is assigned one primary exclusion
+                reason. Unlike the raw quality indicators above,
+                these categories are mutually exclusive. A record
+                is counted only once in this breakdown.
+            </p>
+
+            <div class="report-grid">
+
+                <div class="report-item pink">
+                    Missing household identifiers
+                    <strong>{{ "{:,}".format(dataset_info.excluded_missing_household_ids | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Missing timestamps
+                    <strong>{{ "{:,}".format(dataset_info.excluded_missing_timestamps | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Invalid timestamps
+                    <strong>{{ "{:,}".format(dataset_info.excluded_invalid_timestamps | int) }}</strong>
+                </div>
+
+                <div class="report-item lavender">
+                    Outside selected year
+                    <strong>{{ "{:,}".format(dataset_info.excluded_outside_selected_year | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Missing energy values
+                    <strong>{{ "{:,}".format(dataset_info.excluded_missing_energy_values | int) }}</strong>
+                </div>
+
+                <div class="report-item warning">
+                    Invalid energy values
+                    <strong>{{ "{:,}".format(dataset_info.excluded_invalid_energy_values | int) }}</strong>
+                </div>
+
+                <div class="report-item warning">
+                    Negative energy values
+                    <strong>{{ "{:,}".format(dataset_info.excluded_negative_energy_values | int) }}</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="live-report">
+            <h3>✦ Cleaning and Retention Summary</h3>
+
+            <div class="report-grid">
+
+                <div class="report-item">
+                    Eligible records before duplicate removal
+                    <strong>{{ "{:,}".format(dataset_info.eligible_rows | int) }}</strong>
+                </div>
+
+                <div class="report-item warning">
+                    Extra duplicate rows detected
+                    <strong>{{ "{:,}".format(dataset_info.duplicate_rows | int) }}</strong>
+                </div>
+
+                <div class="report-item pink">
+                    Total excluded records
+                    <strong>{{ "{:,}".format(dataset_info.excluded_rows | int) }}</strong>
+                </div>
+
+                <div class="report-item lavender">
+                    Categorized exclusions
+                    <strong>{{ "{:,}".format(dataset_info.exclusion_category_total | int) }}</strong>
+                </div>
+
+                <div class="report-item success">
+                    Final retained readings
+                    <strong>{{ "{:,}".format(dataset_info.valid_readings | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Unique households retained
+                    <strong>{{ "{:,}".format(dataset_info.households | int) }}</strong>
+                </div>
+
+                <div class="report-item">
+                    Dates represented
+                    <strong>{{ "{:,}".format(dataset_info.dates_covered | int) }}</strong>
+                </div>
+
+            </div>
+
+            {% if dataset_info.audit_reconciled %}
+                <div class="audit-status">
+                    ✓ CLEANING AUDIT RECONCILED
+                </div>
+            {% else %}
+                <div class="audit-status warning">
+                    ⚠ AUDIT RECONCILIATION NOT VERIFIED
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dataset-note">
+            <strong>Duplicate audit:</strong>
+            {{ dataset_info.duplicate_status }}
+        </div>
+
+        <div class="dataset-note">
+            <strong>Cleaning procedure:</strong>
+            {{ dataset_info.cleaning_note }}
+        </div>
+
+        <div class="dataset-note">
+            <strong>How to interpret the audit:</strong>
+            Raw quality indicators may overlap because one record
+            can have more than one data-quality issue. The exclusive
+            exclusion breakdown assigns each excluded record one
+            primary reason, allowing the categories to be compared
+            directly with the total excluded count. Duplicate
+            records are counted separately and are not automatically
+            removed.
+        </div>
+
+    </section>
+
+    <section class="dataset-section">
+        <div class="section-heading">
+            <span class="section-icon">▤</span>
+            <h2>Cleaned Data Preview</h2>
+        </div>
+
+        <p>
+            The following are actual records retrieved from the
+            cleaned dataset after applying the selected-year
+            and data-validity filters.
+        </p>
+
+        <div class="dataset-table-wrap">
+            <table class="preview-table">
+                <thead>
+                    <tr>
+                        <th>Household ID</th>
+                        <th>Timestamp</th>
+                        <th>Energy (kWh/half-hour)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cleaned_preview %}
+                    <tr>
+                        <td>{{ item.household_id }}</td>
+                        <td>{{ item.timestamp }}</td>
+                        <td>{{ "%.4f"|format(item.energy_kwh_hh | float) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No preview records available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% else %}
+
+    <section class="dataset-section">
+        <h2>Dataset processing information unavailable</h2>
+        <p>
+            The dataset information could not be loaded.
+            Open the Dashboard and check the application
+            terminal for processing errors.
+        </p>
+    </section>
+
+    {% endif %}
+
+    <div class="research-significance">
+        <strong>✦ Research significance</strong><br>
+        The dataset provides the foundation for examining
+        residential electricity consumption patterns and
+        understanding variations in household energy usage.
+    </div>
+
+</div>
+
+{% endblock %}

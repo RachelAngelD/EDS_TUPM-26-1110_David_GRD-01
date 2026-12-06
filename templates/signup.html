@@ -1,0 +1,241 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}Sign Up | Engineering Data Analytics{% endblock %}
+
+{% block head %}
+<style>
+    .auth-wrapper {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 15px;
+        animation: fadeIn 0.8s ease;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 470px;
+        background: white;
+        padding: 36px;
+        border-radius: 16px;
+        box-shadow: 0 12px 35px rgba(15, 35, 55, 0.12);
+        animation: slideUp 0.7s ease;
+    }
+
+    .auth-card h1 {
+        color: #10243a;
+        margin: 0 0 8px;
+        text-align: center;
+    }
+
+    .auth-subtitle {
+        color: #64748b;
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .auth-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #e0f2fe;
+        color: #0284c7;
+        font-size: 29px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .auth-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: #10243a;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .auth-button:hover {
+        background: #075985;
+        transform: translateY(-2px);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .auth-footer a {
+        color: #0284c7;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .auth-error {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(25px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-7px); }
+    }
+
+    @media (max-width: 500px) {
+        .auth-card { padding: 27px 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .auth-wrapper, .auth-card, .auth-icon {
+            animation: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="auth-icon">+</div>
+
+        <h1>Create Account</h1>
+
+        <p class="auth-subtitle">
+            Register to access the Engineering Data Analytics application.
+        </p>
+
+        <form method="POST" action="{{ url_for('signup') }}">
+
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label }}
+
+                {{ form.username(
+                    placeholder="Choose a username",
+                    autocomplete="username"
+                ) }}
+
+                {% for error in form.username.errors %}
+                    <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label }}
+
+                {{ form.email(
+                    placeholder="Enter your email",
+                    autocomplete="email"
+                ) }}
+
+                {% for error in form.email.errors %}
+                    <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+
+                {{ form.password(
+                    placeholder="At least 8 characters",
+                    autocomplete="new-password"
+                ) }}
+
+                {% for error in form.password.errors %}
+                    <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirm_password.label }}
+
+                {{ form.confirm_password(
+                    placeholder="Confirm your password",
+                    autocomplete="new-password"
+                ) }}
+
+                {% for error in form.confirm_password.errors %}
+                    <div class="auth-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            {{ form.submit(
+                class="auth-button",
+                value="Create Account"
+            ) }}
+
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Log in</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
